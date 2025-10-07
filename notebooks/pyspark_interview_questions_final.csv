@@ -1,0 +1,683 @@
+Question,Answer,Difficulty,Category
+What is PySpark?,"PySpark is an Apache Spark interface developed for Python that allows collaboration with Apache Spark for supporting features like Spark SQL, Spark DataFrame, Spark Streaming, Spark Core, and Spark MLlib. It provides APIs to process semi-structured and structured datasets efficiently.",Basic,Concepts
+What are the advantages of PySpark RDD?,"PySpark RDDs have several advantages: In-Memory Processing (loads data from disk to memory and can persist for reuse), Immutability (once created, cannot be modified; new RDD created on transformations), Fault Tolerance (automatically reloads lost data from available partitions), Lazy Evaluation (transformations stored in DAG, evaluated only when action is called), Partitioning (elements automatically partitioned to available cores).",Basic,RDD
+What are RDDs in PySpark?,"RDDs (Resilient Distributed Datasets) are fault-tolerant collections of elements that can be operated on in parallel. They are immutable and support two types of operations: Transformations (map, filter, groupBy - create new RDD) and Actions (count, collect, take - return results to driver). RDDs can be created using parallelize(), textFile(), or from external data sources.",Basic,RDD
+What is SparkSession in PySpark?,"SparkSession is the entry point to PySpark since version 2.0, replacing SparkContext. It acts as a unified API that replaces SQLContext, StreamingContext, and HiveContext. SparkSession internally creates SparkContext and SparkConfig based on provided details and can be created using builder patterns.",Basic,Concepts
+What are PySpark DataFrames?,"PySpark DataFrame is a distributed collection of well-organized data equivalent to relational database tables with named columns. They have better optimization compared to pandas and can be created from various sources like Hive Tables, structured data files, existing RDDs, and external databases. Data is distributed across cluster machines and operations run in parallel.",Basic,DataFrame
+"What is the difference between RDD, DataFrame, and Dataset?","RDD: Low-level API, functional programming, no optimization, type-safe at compile time. DataFrame: High-level API, SQL-like operations, Catalyst optimizer, no compile-time type safety but runtime optimization. Dataset: Combines RDD type safety with DataFrame optimizations, available in Scala/Java (not Python).",Basic,Concepts
+How do you create a DataFrame in PySpark?,"DataFrames can be created using: spark.createDataFrame(data, schema) from Python collections, spark.read.csv('path') from files, spark.read.jdbc() from databases, df.toDF() from RDDs, or spark.sql() from SQL queries.",Basic,DataFrame
+What are the different approaches for creating RDD in PySpark?,"RDDs can be created using: sparkContext.parallelize(list) from existing collections, sparkContext.textFile('path') from text files, sparkContext.wholeTextFiles('path') for key-value pairs, sparkContext.emptyRDD for empty RDDs without partitions, or sparkContext.parallelize([],n) for empty RDDs with partitions.",Basic,RDD
+What are PySpark transformations and actions? Give examples.,"Transformations are lazy operations that create new RDDs from existing ones (map, filter, flatMap, groupByKey, reduceByKey, join, union). Actions trigger computation and return results to driver (collect, count, take, first, reduce, foreach, saveAsTextFile). Transformations build execution plan, actions execute it.",Intermediate,Operations
+Explain the difference between map() and flatMap() transformations.,"map() applies a function to each element and returns 1-to-1 mapping, while flatMap() applies a function that returns a sequence and flattens the result. Example: map(lambda x: x.split()) returns list of lists, flatMap(lambda x: x.split()) returns flattened list of words.",Intermediate,Transformations
+What is the difference between reduceByKey() and groupByKey()?,"reduceByKey() performs local aggregation before shuffling data, making it more efficient for large datasets. groupByKey() shuffles all data before grouping, which can cause memory issues. Use reduceByKey() when possible for better performance and to avoid out-of-memory errors.",Intermediate,Transformations
+What are PySpark Window Functions?,"Window functions perform operations over a defined window/partition of rows related to current row. They include ranking functions (row_number, rank, dense_rank), analytic functions (lag, lead, first_value, last_value), and aggregate functions. Syntax: df.withColumn('new_col', func().over(window_spec))",Intermediate,SQL
+How do you handle missing/null values in PySpark DataFrame?,"Use df.na functions: df.na.drop() to drop nulls, df.na.fill(value) to fill with specific value, df.na.replace(old, new) to replace values, or df.fillna({'col1': value1, 'col2': value2}) for column-specific fills. Also use isNull(), isNotNull() for filtering.",Intermediate,DataFrame
+What are UDFs in PySpark? How to create them?,"UDFs (User Defined Functions) extend PySpark's built-in capabilities. Create using: 1) Define Python function, 2) Wrap with udf() from pyspark.sql.functions specifying return type, 3) Use on DataFrame columns. Example: udf_func = udf(lambda x: x.upper(), StringType())",Intermediate,Functions
+Explain different types of joins in PySpark.,"PySpark supports: inner (default, matching records only), left/left_outer (all left + matching right), right/right_outer (all right + matching left), full/outer (all records from both), left_semi (left records with matches in right), left_anti (left records without matches in right), cross (cartesian product).",Intermediate,Joins
+What is PySpark SQL and how to use it?,"PySpark SQL enables SQL queries on DataFrames. Steps: 1) Create DataFrame, 2) Register as temporary view using df.createOrReplaceTempView('table_name'), 3) Run SQL queries using spark.sql('SELECT * FROM table_name'). Supports all standard SQL operations including joins, aggregations, window functions.",Intermediate,SQL
+How do you optimize PySpark performance?,"Key optimizations: 1) Use DataFrame over RDD, 2) Cache/persist frequently used data, 3) Use appropriate file formats (Parquet), 4) Optimize partitioning with repartition/coalesce, 5) Use broadcast variables for small datasets, 6) Avoid UDFs when possible, 7) Use column pruning and predicate pushdown, 8) Tune Spark configurations (executor memory, cores).",Advanced,Performance
+What is the difference between cache() and persist() in PySpark?,"cache() is shorthand for persist(StorageLevel.MEMORY_ONLY). persist() allows specifying storage level: MEMORY_ONLY, MEMORY_AND_DISK, MEMORY_ONLY_SER, DISK_ONLY, OFF_HEAP, with optional replication (_2). Use cache() for simple in-memory storage, persist() for custom storage strategies.",Advanced,Performance
+Explain repartition() vs coalesce() in PySpark.,"repartition() performs full shuffle to create specified partitions, can increase/decrease partitions, distributes data evenly. coalesce() reduces partitions without full shuffle, more efficient for decreasing partitions, may cause uneven distribution. Use coalesce() to reduce partitions, repartition() to increase or evenly distribute.",Advanced,Partitioning
+What are broadcast variables in PySpark?,"Broadcast variables are read-only shared variables cached on all nodes for efficient data sharing. Used for lookup tables, configuration data, or small datasets needed by all tasks. Create using sc.broadcast(variable), access using broadcast_var.value. Reduces network traffic and memory usage compared to sending data with each task.",Advanced,Variables
+How does Spark handle fault tolerance?,"Spark ensures fault tolerance through: 1) RDD lineage - tracks transformations to recompute lost partitions, 2) Checkpointing - saves intermediate data to reliable storage, 3) Task retry - retries failed tasks on different nodes, 4) Driver restart - reconstructs application state from checkpoint, 5) Data replication - stores data copies on multiple nodes.",Advanced,Architecture
+What is Catalyst Optimizer in Spark?,"Catalyst is Spark's query optimization engine that optimizes DataFrames and SQL queries. It performs: 1) Logical plan optimization (predicate pushdown, column pruning), 2) Physical plan generation with cost-based optimization, 3) Code generation for faster execution. Automatically improves query performance without user intervention.",Advanced,Optimization
+How do you handle data skewness in PySpark?,"Data skew solutions: 1) Salting - add random prefix to skewed keys, 2) Broadcast join - broadcast smaller dataset, 3) Custom partitioners, 4) Bucketing - pre-partition data by key, 5) Adaptive Query Execution (AQE) - automatically detects and handles skew, 6) Filter before joins to reduce data volume.",Advanced,Performance
+Explain Spark's execution model and DAG.,"Spark creates Directed Acyclic Graph (DAG) of operations: 1) Driver builds DAG from transformations, 2) DAG Scheduler converts to stages at shuffle boundaries, 3) Task Scheduler submits tasks to executors, 4) Executors run tasks in parallel, 5) Results returned to driver. Lazy evaluation optimizes entire workflow before execution.",Advanced,Architecture
+How would you design a real-time data pipeline using PySpark Streaming?,"Design components: 1) Data ingestion from Kafka/Kinesis using readStream, 2) Stream processing with structured streaming, 3) Stateful operations using watermarking and windows, 4) Output to multiple sinks (database, file system, dashboard), 5) Monitoring with streaming query progress, 6) Error handling and checkpointing for fault tolerance, 7) Auto-scaling based on throughput.",Expert,Streaming
+How do you implement slowly changing dimensions (SCD) in PySpark?,"SCD implementation: Type 1 (overwrite): Use merge/upsert operations. Type 2 (history): Add version/timestamp columns, use window functions to identify changes, create new records for changes while keeping historical data. Type 3 (limited history): Store current and previous values in same record. Use Delta Lake or similar for ACID transactions.",Expert,Data Engineering
+How would you migrate a large Pandas-based ETL to PySpark?,"Migration strategy: 1) Identify bottlenecks in current Pandas code, 2) Replace Pandas operations with PySpark equivalents, 3) Refactor UDFs to use Spark native functions, 4) Implement proper partitioning strategy, 5) Use broadcast joins for small lookup tables, 6) Add caching for iterative operations, 7) Validate data quality and performance benchmarks.",Expert,Migration
+How do you implement custom partitioner in PySpark?,"Create custom partitioner by extending Partitioner class: 1) Define numPartitions property, 2) Implement getPartition(key) method with custom logic, 3) Use with partitionBy() on PairRDD, 4) Consider data distribution and processing requirements. Example: Hash-based, Range-based, or Domain-specific partitioning strategies.",Expert,Partitioning
+How would you handle a 10TB dataset join operation in PySpark?,"Large dataset join strategies: 1) Broadcast join if one side is small (<200MB), 2) Bucketed join - pre-partition both datasets by join key, 3) Salted join for skewed data, 4) Use appropriate file formats (Parquet with predicate pushdown), 5) Increase parallelism and cluster resources, 6) Consider approximate joins for non-exact matching, 7) Implement multi-stage approach if necessary.",Expert,Performance
+How do you implement a machine learning pipeline in PySpark MLlib?,"ML Pipeline steps: 1) Data preprocessing with StringIndexer, VectorAssembler, 2) Feature engineering using transformers, 3) Model training with algorithms (RandomForest, LogisticRegression), 4) Pipeline creation with stages, 5) Cross-validation and hyperparameter tuning, 6) Model evaluation with metrics, 7) Model persistence and deployment, 8) Real-time scoring with streaming.",Expert,Machine Learning
+How would you implement data quality checks in PySpark?,"Data quality framework: 1) Schema validation with StructType enforcement, 2) Null/completeness checks with isNull() aggregations, 3) Uniqueness validation using distinct() counts, 4) Range/domain validation with filter conditions, 5) Cross-column consistency checks, 6) Statistical outlier detection, 7) Custom quality rules with UDFs, 8) Quality metrics logging and alerting.",Expert,Data Quality
+How do you debug and monitor PySpark applications?,"Debugging and monitoring: 1) Spark UI for job/stage analysis, 2) Application logs for error tracking, 3) Custom metrics and counters, 4) Accumulators for debugging distributed operations, 5) Explain plans for query optimization, 6) Memory and CPU profiling, 7) Data lineage tracking, 8) Performance benchmarking and alerting systems.",Expert,Debugging
+Write PySpark code to calculate row number for each department ordered by salary.,"from pyspark.sql.window import Window
+from pyspark.sql.functions import row_number
+
+windowSpec = Window.partitionBy(""department"").orderBy(desc(""salary""))
+df.withColumn(""row_number"", row_number().over(windowSpec)).show()",Intermediate,Window Functions Coding
+Write PySpark code to find the second highest salary in each department.,"from pyspark.sql.window import Window
+from pyspark.sql.functions import row_number, desc
+
+windowSpec = Window.partitionBy(""department"").orderBy(desc(""salary""))
+df.withColumn(""rank"", row_number().over(windowSpec))\
+  .filter(col(""rank"") == 2)\
+  .select(""employee_name"", ""department"", ""salary"").show()",Intermediate,Window Functions Coding
+Write PySpark code to calculate running total of sales by date.,"from pyspark.sql.window import Window
+from pyspark.sql.functions import sum as _sum
+
+windowSpec = Window.orderBy(""date"").rowsBetween(Window.unboundedPreceding, Window.currentRow)
+df.withColumn(""running_total"", _sum(""sales"").over(windowSpec)).show()",Intermediate,Window Functions Coding
+Write PySpark code to remove duplicate rows from a DataFrame.,"# Method 1: Remove all duplicate rows
+df_distinct = df.distinct()
+
+# Method 2: Remove duplicates based on specific columns
+df_dedup = df.dropDuplicates(['employee_id', 'department'])
+
+# Method 3: Remove duplicates keeping first occurrence
+from pyspark.sql.window import Window
+from pyspark.sql.functions import row_number
+
+window = Window.partitionBy(""employee_id"").orderBy(""timestamp"")
+df_first = df.withColumn(""rn"", row_number().over(window))\
+            .filter(col(""rn"") == 1).drop(""rn"")",Basic,DataFrame Coding
+Write PySpark code to pivot data from rows to columns.,"# Pivot country data to columns with sum of amount
+pivoted_df = df.groupBy(""product"")\
+               .pivot(""country"")\
+               .sum(""amount"")
+pivoted_df.show()
+
+# With specific values for better performance
+pivoted_df = df.groupBy(""product"")\
+               .pivot(""country"", [""USA"", ""Canada"", ""Mexico""])\
+               .sum(""amount"")",Intermediate,DataFrame Coding
+Write PySpark code to handle null values in multiple ways.,"# Drop rows with any null values
+df_clean = df.na.drop()
+
+# Drop rows where specific columns have nulls
+df_clean = df.na.drop(subset=[""salary"", ""department""])
+
+# Fill nulls with specific values
+df_filled = df.na.fill({""salary"": 0, ""name"": ""Unknown"", ""department"": ""N/A""})
+
+# Fill nulls with column mean
+from pyspark.sql.functions import avg
+mean_salary = df.select(avg(""salary"")).collect()[0][0]
+df_filled = df.na.fill({""salary"": mean_salary})",Basic,DataFrame Coding
+Write PySpark code to perform different types of joins.,"# Inner join (default)
+inner_df = emp_df.join(dept_df, emp_df.dept_id == dept_df.dept_id, ""inner"")
+
+# Left outer join
+left_df = emp_df.join(dept_df, emp_df.dept_id == dept_df.dept_id, ""left_outer"")
+
+# Right outer join  
+right_df = emp_df.join(dept_df, emp_df.dept_id == dept_df.dept_id, ""right_outer"")
+
+# Full outer join
+full_df = emp_df.join(dept_df, emp_df.dept_id == dept_df.dept_id, ""full_outer"")
+
+# Anti join (left records not in right)
+anti_df = emp_df.join(dept_df, emp_df.dept_id == dept_df.dept_id, ""left_anti"")",Intermediate,Join Coding
+Write PySpark code for broadcast join with small dataset.,"from pyspark.sql.functions import broadcast
+
+# Broadcast the smaller department dataset
+broadcast_join = emp_df.join(broadcast(dept_df), 
+                           emp_df.dept_id == dept_df.dept_id, 
+                           ""inner"")
+broadcast_join.show()",Advanced,Join Coding
+Write PySpark code to perform group by aggregations.,"from pyspark.sql.functions import sum, avg, count, max, min
+
+# Single aggregation
+agg_df = df.groupBy(""department"").sum(""salary"")
+
+# Multiple aggregations
+multi_agg = df.groupBy(""department"").agg(
+    sum(""salary"").alias(""total_salary""),
+    avg(""salary"").alias(""avg_salary""),
+    count(""employee_id"").alias(""emp_count""),
+    max(""salary"").alias(""max_salary""),
+    min(""salary"").alias(""min_salary"")
+)
+multi_agg.show()",Basic,Aggregation Coding
+Write PySpark code to calculate percentiles and quartiles.,"from pyspark.sql.functions import expr
+
+# Calculate percentiles using SQL expression
+percentiles_df = df.select(
+    expr(""percentile_approx(salary, 0.25)"").alias(""Q1""),
+    expr(""percentile_approx(salary, 0.5)"").alias(""median""), 
+    expr(""percentile_approx(salary, 0.75)"").alias(""Q3""),
+    expr(""percentile_approx(salary, 0.9)"").alias(""P90""),
+    expr(""percentile_approx(salary, 0.95)"").alias(""P95"")
+)
+percentiles_df.show()",Intermediate,Aggregation Coding
+Write PySpark code for string operations and manipulations.,"from pyspark.sql.functions import upper, lower, trim, length, substring, regexp_replace, split
+
+string_ops_df = df.select(
+    upper(col(""name"")).alias(""name_upper""),
+    lower(col(""name"")).alias(""name_lower""), 
+    trim(col(""name"")).alias(""name_trimmed""),
+    length(col(""name"")).alias(""name_length""),
+    substring(col(""name""), 1, 3).alias(""name_first3""),
+    regexp_replace(col(""phone""), r""[^0-9]"", """").alias(""phone_clean""),
+    split(col(""full_name""), "" "").alias(""name_parts"")
+)
+string_ops_df.show()",Intermediate,String Operations Coding
+Write PySpark code for date and time operations.,"from pyspark.sql.functions import current_date, current_timestamp, date_add, date_sub, datediff, year, month, dayofweek, to_date, date_format
+
+date_ops_df = df.select(
+    current_date().alias(""today""),
+    current_timestamp().alias(""now""),
+    to_date(col(""date_string""), ""yyyy-MM-dd"").alias(""parsed_date""),
+    year(col(""date_col"")).alias(""year""),
+    month(col(""date_col"")).alias(""month""),
+    dayofweek(col(""date_col"")).alias(""day_of_week""),
+    date_add(col(""date_col""), 30).alias(""date_plus_30""),
+    datediff(current_date(), col(""date_col"")).alias(""days_ago""),
+    date_format(col(""date_col""), ""MM/dd/yyyy"").alias(""formatted_date"")
+)
+date_ops_df.show()",Intermediate,Date Operations Coding
+Write PySpark code to cache and persist DataFrames efficiently.,"from pyspark import StorageLevel
+
+# Simple caching (MEMORY_ONLY)
+df_cached = df.cache()
+
+# Custom persistence levels
+df_memory_disk = df.persist(StorageLevel.MEMORY_AND_DISK)
+df_serialized = df.persist(StorageLevel.MEMORY_ONLY_SER)
+df_replicated = df.persist(StorageLevel.MEMORY_AND_DISK_2)
+
+# Check if DataFrame is cached
+print(f""Is cached: {df_cached.is_cached}"")
+
+# Unpersist when done
+df_cached.unpersist()",Advanced,Performance Coding
+Write PySpark code to optimize partitioning.,"# Check current partitions
+print(f""Current partitions: {df.rdd.getNumPartitions()}"")
+
+# Repartition for even distribution (expensive - full shuffle)
+df_repartitioned = df.repartition(4)
+
+# Coalesce to reduce partitions (efficient - no shuffle)  
+df_coalesced = df.coalesce(2)
+
+# Repartition by column for better locality
+df_partitioned_by_col = df.repartition(col(""department""))
+
+# Custom partitioning
+df_custom_partitioned = df.repartition(4, col(""department""))
+
+# Write with partitioning
+df.write.partitionBy(""year"", ""month"").parquet(""output_path"")",Advanced,Partitioning Coding
+Write PySpark code to read from multiple file formats.,"# Read CSV with options
+csv_df = spark.read.option(""header"", ""true"")\
+                  .option(""inferSchema"", ""true"")\
+                  .option(""delimiter"", "","")\
+                  .csv(""data.csv"")
+
+# Read JSON
+json_df = spark.read.json(""data.json"")
+
+# Read Parquet
+parquet_df = spark.read.parquet(""data.parquet"")
+
+# Read with schema
+from pyspark.sql.types import StructType, StructField, StringType, IntegerType
+schema = StructType([
+    StructField(""id"", IntegerType(), True),
+    StructField(""name"", StringType(), True)
+])
+df_with_schema = spark.read.schema(schema).csv(""data.csv"")
+
+# Read from JDBC
+jdbc_df = spark.read.format(""jdbc"")\
+    .option(""url"", ""jdbc:postgresql://localhost/db"")\
+    .option(""dbtable"", ""table_name"")\
+    .option(""user"", ""username"")\
+    .option(""password"", ""password"")\
+    .load()",Intermediate,ETL Coding
+Write PySpark code to implement slowly changing dimensions (SCD Type 2).,"from pyspark.sql.functions import current_timestamp, lit, when, col
+
+# SCD Type 2 implementation
+def scd_type2_merge(existing_df, new_df, key_cols, compare_cols):
+    # Add metadata columns to new data
+    new_df_with_meta = new_df.withColumn(""effective_date"", current_timestamp())\
+                             .withColumn(""end_date"", lit(None).cast(""timestamp""))\
+                             .withColumn(""is_current"", lit(True))
+
+    # Identify changed records
+    joined_df = existing_df.alias(""existing"").join(
+        new_df.alias(""new""), key_cols, ""inner""
+    )
+
+    changed_records = joined_df.filter(
+        "" OR "".join([f""existing.{col} != new.{col}"" for col in compare_cols])
+    )
+
+    # Close existing records
+    updated_existing = existing_df.join(
+        changed_records.select(*key_cols).distinct(), key_cols, ""inner""
+    ).withColumn(""end_date"", current_timestamp())\
+     .withColumn(""is_current"", lit(False))
+
+    # Union all records
+    result_df = existing_df.union(updated_existing).union(new_df_with_meta)
+    return result_df
+
+# Usage
+merged_df = scd_type2_merge(existing_df, new_df, [""customer_id""], [""name"", ""address""])",Expert,ETL Coding
+Write PySpark code for a complete ML pipeline.,"from pyspark.ml import Pipeline
+from pyspark.ml.feature import StringIndexer, VectorAssembler, StandardScaler
+from pyspark.ml.classification import RandomForestClassifier
+from pyspark.ml.evaluation import BinaryClassificationEvaluator
+from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
+
+# Feature engineering
+indexer = StringIndexer(inputCol=""category"", outputCol=""category_indexed"")
+assembler = VectorAssembler(
+    inputCols=[""feature1"", ""feature2"", ""category_indexed""],
+    outputCol=""features""
+)
+scaler = StandardScaler(inputCol=""features"", outputCol=""scaled_features"")
+
+# Model
+rf = RandomForestClassifier(featuresCol=""scaled_features"", labelCol=""label"")
+
+# Pipeline
+pipeline = Pipeline(stages=[indexer, assembler, scaler, rf])
+
+# Cross-validation
+paramGrid = ParamGridBuilder()\
+    .addGrid(rf.numTrees, [10, 50, 100])\
+    .addGrid(rf.maxDepth, [5, 10, 15])\
+    .build()
+
+evaluator = BinaryClassificationEvaluator()
+cv = CrossValidator(estimator=pipeline, estimatorParamMaps=paramGrid, 
+                   evaluator=evaluator, numFolds=3)
+
+# Train model
+cv_model = cv.fit(train_df)
+
+# Make predictions
+predictions = cv_model.transform(test_df)
+auc = evaluator.evaluate(predictions)
+print(f""AUC: {auc}"")",Expert,Machine Learning Coding
+You have a 100GB dataset that needs to be processed daily. The current process takes 8 hours. How would you optimize it?,"Optimization approach:
+1. **Data Format**: Convert to Parquet with optimal compression (snappy/gzip)
+2. **Partitioning**: Partition by processing date or relevant business key
+3. **Caching**: Cache intermediate results that are reused
+4. **Cluster Sizing**: Scale out executors based on data size (rule of thumb: 1 executor per 2-4GB)
+5. **File Size**: Optimize file sizes (128MB-1GB per file)
+6. **Predicate Pushdown**: Filter early to reduce data movement
+7. **Broadcast Joins**: Use for small lookup tables
+8. **Columnar Operations**: Avoid UDFs, use built-in functions
+9. **Incremental Processing**: Process only changed/new data
+10. **Parallel Processing**: Increase parallelism with repartition()",Expert,Performance Scenarios
+Your Spark job is failing with 'Task not serializable' error. How do you debug and fix it?,"Task Serialization Error Solutions:
+1. **Identify Non-serializable Objects**: 
+   - SparkContext, SparkSession in closures
+   - Database connections
+   - File handles or streams
+
+2. **Common Fixes**:
+   ```python
+   # Wrong - captures entire class
+   class MyClass:
+       def __init__(self):
+           self.value = 10
+       def process_data(self, df):
+           return df.filter(lambda x: x.amount > self.value)  # Error!
+
+   # Right - extract value
+   class MyClass:
+       def process_data(self, df):
+           threshold = self.value  # Extract value
+           return df.filter(lambda x: x.amount > threshold)
+   ```
+
+3. **Use broadcast variables** for shared objects
+4. **Create connections inside mapPartitions()** instead of outside
+5. **Use static methods** when possible",Advanced,Error Handling
+You need to join two large datasets (50GB each) but one has only 1000 unique keys. How do you optimize this?,"Large Dataset Join Optimization:
+1. **Identify Join Type**: This is a perfect candidate for **Broadcast Hash Join**
+
+2. **Implementation**:
+   ```python
+   from pyspark.sql.functions import broadcast
+
+   # Extract unique keys from large dataset
+   unique_keys = large_df2.select(""join_key"").distinct()  # Only 1000 rows
+
+   # Broadcast the small unique dataset
+   result = large_df1.join(broadcast(unique_keys), ""join_key"")
+   ```
+
+3. **Alternative - Bucketed Join**:
+   ```python
+   # Pre-bucket both datasets by join key
+   large_df1.write.bucketBy(200, ""join_key"").saveAsTable(""table1"")
+   large_df2.write.bucketBy(200, ""join_key"").saveAsTable(""table2"")
+
+   # Join bucketed tables (no shuffle needed)
+   result = spark.table(""table1"").join(spark.table(""table2""), ""join_key"")
+   ```
+
+4. **Benefits**: Eliminates shuffle, reduces network I/O, faster execution",Advanced,Join Scenarios
+How would you implement incremental data processing for a data lake?,"Incremental Data Processing Strategy:
+1. **Watermark-based Processing**:
+   ```python
+   # Track last processed timestamp
+   checkpoint_df = spark.read.table(""checkpoint_table"")
+   last_processed = checkpoint_df.select(max(""last_processed_time"")).collect()[0][0]
+
+   # Read only new data
+   new_data = spark.read.parquet(""data_lake"")\
+       .filter(col(""created_time"") > last_processed)
+   ```
+
+2. **Delta Lake Implementation**:
+   ```python
+   # Read incremental changes
+   delta_table = DeltaTable.forPath(spark, ""delta-table-path"")
+   changes = delta_table.toDF().filter(col(""_change_type"").isin(""insert"", ""update""))
+
+   # Merge changes
+   delta_table.alias(""target"").merge(
+       changes.alias(""source""),
+       ""target.id = source.id""
+   ).whenMatchedUpdateAll().whenNotMatchedInsertAll().execute()
+   ```
+
+3. **File-based Incremental**:
+   - Use file modification timestamps
+   - Maintain processed file registry
+   - Process files in sorted order by timestamp",Expert,Data Engineering Scenarios
+Your PySpark application is running out of memory. What steps do you take to diagnose and fix it?,"Memory Issue Diagnosis and Resolution:
+1. **Diagnosis Steps**:
+   - Check Spark UI for memory usage patterns
+   - Identify stages with high memory consumption
+   - Look for data skew in partition sizes
+   - Check for memory leaks in custom code
+
+2. **Configuration Tuning**:
+   ```python
+   spark.conf.set(""spark.executor.memory"", ""8g"")
+   spark.conf.set(""spark.executor.memoryFraction"", ""0.8"")
+   spark.conf.set(""spark.serializer"", ""org.apache.spark.serializer.KryoSerializer"")
+   spark.conf.set(""spark.sql.adaptive.enabled"", ""true"")
+   spark.conf.set(""spark.sql.adaptive.coalescePartitions.enabled"", ""true"")
+   ```
+
+3. **Code Optimizations**:
+   - Use `persist()` with DISK storage levels
+   - Avoid collecting large datasets to driver
+   - Process data in smaller batches
+   - Use columnar formats (Parquet)
+   - Replace UDFs with built-in functions
+
+4. **Data Skew Solutions**:
+   - Add salt to skewed keys
+   - Use broadcast joins for small tables
+   - Repartition before expensive operations",Advanced,Memory Management
+Design a real-time fraud detection system using PySpark Streaming.,"Real-time Fraud Detection Architecture:
+1. **Streaming Setup**:
+   ```python
+   from pyspark.sql import SparkSession
+   from pyspark.sql.functions import *
+   from pyspark.sql.types import *
+
+   spark = SparkSession.builder\
+       .appName(""FraudDetection"")\
+       .config(""spark.sql.streaming.checkpointLocation"", ""/checkpoints"")\
+       .getOrCreate()
+
+   # Read from Kafka
+   transactions = spark.readStream\
+       .format(""kafka"")\
+       .option(""kafka.bootstrap.servers"", ""localhost:9092"")\
+       .option(""subscribe"", ""transactions"")\
+       .load()
+   ```
+
+2. **Feature Engineering**:
+   ```python
+   # Parse JSON and create features
+   parsed_df = transactions.select(
+       from_json(col(""value"").cast(""string""), schema).alias(""data"")
+   ).select(""data.*"")
+
+   # Real-time aggregations with watermarks
+   windowed_aggs = parsed_df\
+       .withWatermark(""timestamp"", ""10 minutes"")\
+       .groupBy(
+           window(col(""timestamp""), ""5 minutes""),
+           col(""user_id"")
+       )\
+       .agg(
+           count(""*"").alias(""txn_count""),
+           sum(""amount"").alias(""total_amount""),
+           countDistinct(""merchant"").alias(""unique_merchants"")
+       )
+   ```
+
+3. **Fraud Detection Logic**:
+   ```python
+   # Apply business rules
+   fraud_flags = windowed_aggs.withColumn(
+       ""fraud_score"",
+       when(col(""txn_count"") > 10, 50)
+       .when(col(""total_amount"") > 10000, 30)
+       .when(col(""unique_merchants"") > 5, 20)
+       .otherwise(0)
+   )
+
+   # Output to multiple sinks
+   query = fraud_flags.writeStream\
+       .outputMode(""append"")\
+       .format(""kafka"")\
+       .option(""kafka.bootstrap.servers"", ""localhost:9092"")\
+       .option(""topic"", ""fraud_alerts"")\
+       .start()
+   ```",Expert,Streaming Scenarios
+You need to migrate 10TB of data from Oracle to a data lake. Design the migration strategy.,"Large-Scale Data Migration Strategy:
+1. **Assessment Phase**:
+   ```python
+   # Analyze source data
+   oracle_df = spark.read.format(""jdbc"")\
+       .option(""url"", ""jdbc:oracle:thin:@host:port:sid"")\
+       .option(""dbtable"", ""source_table"")\
+       .option(""user"", ""username"")\
+       .option(""password"", ""password"")\
+       .load()
+
+   # Get row count and data distribution
+   total_rows = oracle_df.count()
+   data_distribution = oracle_df.select(col(""partition_key"")).distinct().count()
+   ```
+
+2. **Parallel Extract Strategy**:
+   ```python
+   # Use partitioning for parallel reads
+   partitioned_extract = spark.read.format(""jdbc"")\
+       .option(""url"", jdbc_url)\
+       .option(""dbtable"", ""source_table"")\
+       .option(""partitionColumn"", ""date_column"")\
+       .option(""lowerBound"", ""2020-01-01"")\
+       .option(""upperBound"", ""2024-01-01"")\
+       .option(""numPartitions"", 50)\
+       .load()
+   ```
+
+3. **Transformation and Load**:
+   ```python
+   # Data transformation pipeline
+   transformed_df = partitioned_extract\
+       .withColumn(""load_timestamp"", current_timestamp())\
+       .withColumn(""year"", year(col(""date_column"")))\
+       .withColumn(""month"", month(col(""date_column"")))
+
+   # Write to data lake with partitioning
+   transformed_df.write\
+       .mode(""overwrite"")\
+       .partitionBy(""year"", ""month"")\
+       .format(""delta"")\
+       .option(""mergeSchema"", ""true"")\
+       .save(""/data-lake/target-table"")
+   ```
+
+4. **Data Validation**:
+   ```python
+   # Row count validation
+   source_count = oracle_df.count()
+   target_count = spark.read.format(""delta"").load(""/data-lake/target-table"").count()
+
+   # Data quality checks
+   quality_report = spark.sql('''
+       SELECT 
+           count(*) as total_rows,
+           count(CASE WHEN key_column IS NULL THEN 1 END) as null_keys,
+           count(DISTINCT key_column) as unique_keys
+       FROM delta.`/data-lake/target-table`
+   ''')
+   ```",Expert,Migration Scenarios
+How would you implement data quality monitoring in a PySpark pipeline?,"Data Quality Monitoring Framework:
+1. **Quality Rule Engine**:
+   ```python
+   from pyspark.sql.functions import *
+
+   class DataQualityChecker:
+       def __init__(self, df):
+           self.df = df
+           self.quality_results = []
+
+       def check_completeness(self, columns):
+           for col_name in columns:
+               null_count = self.df.filter(col(col_name).isNull()).count()
+               total_count = self.df.count()
+               completeness = (total_count - null_count) / total_count * 100
+
+               self.quality_results.append({
+                   'rule': 'completeness',
+                   'column': col_name,
+                   'value': completeness,
+                   'threshold': 95,
+                   'passed': completeness >= 95
+               })
+
+       def check_uniqueness(self, key_columns):
+           total_rows = self.df.count()
+           unique_rows = self.df.select(*key_columns).distinct().count()
+           uniqueness = unique_rows / total_rows * 100
+
+           self.quality_results.append({
+               'rule': 'uniqueness',
+               'column': '+'.join(key_columns),
+               'value': uniqueness,
+               'threshold': 100,
+               'passed': uniqueness == 100
+           })
+   ```
+
+2. **Statistical Profiling**:
+   ```python
+   def data_profiling(df):
+       profile_results = {}
+
+       for column in df.columns:
+           col_type = dict(df.dtypes)[column]
+
+           if col_type in ['int', 'bigint', 'double', 'float']:
+               stats = df.select(
+                   count(column).alias('count'),
+                   mean(column).alias('mean'),
+                   stddev(column).alias('stddev'),
+                   min(column).alias('min'),
+                   max(column).alias('max')
+               ).collect()[0]
+
+               profile_results[column] = stats.asDict()
+
+       return profile_results
+   ```
+
+3. **Monitoring Pipeline**:
+   ```python
+   def quality_monitoring_pipeline(input_df, config):
+       # Initialize checker
+       checker = DataQualityChecker(input_df)
+
+       # Run quality checks based on config
+       if 'completeness_rules' in config:
+           checker.check_completeness(config['completeness_rules'])
+
+       if 'uniqueness_rules' in config:
+           checker.check_uniqueness(config['uniqueness_rules'])
+
+       # Generate quality report
+       quality_df = spark.createDataFrame(checker.quality_results)
+
+       # Save quality metrics
+       quality_df.write\
+           .mode(""append"")\
+           .partitionBy(""rule"")\
+           .save(""/quality-metrics/"")
+
+       # Alert on failures
+       failed_checks = quality_df.filter(col(""passed"") == False)
+       if failed_checks.count() > 0:
+           send_alert(failed_checks)
+
+       return quality_df
+   ```",Expert,Data Quality Scenarios
+Explain how you would handle late arriving data in PySpark Streaming.,"Late Arriving Data Handling Strategy:
+1. **Watermarking Setup**:
+   ```python
+   from pyspark.sql.functions import *
+
+   # Define watermark to handle late data
+   watermarked_df = input_stream\
+       .withWatermark(""event_time"", ""10 minutes"")  # Allow 10 min late data
+
+   # Windowed aggregation with watermark
+   windowed_counts = watermarked_df\
+       .groupBy(
+           window(col(""event_time""), ""5 minutes"", ""1 minute""),  # 5-min window, 1-min slide
+           col(""user_id"")
+       )\
+       .count()
+   ```
+
+2. **Multiple Watermark Strategy**:
+   ```python
+   # Different watermarks for different business requirements
+   critical_events = input_stream\
+       .filter(col(""priority"") == ""high"")\
+       .withWatermark(""event_time"", ""2 minutes"")  # Shorter watermark
+
+   regular_events = input_stream\
+       .filter(col(""priority"") == ""normal"")\
+       .withWatermark(""event_time"", ""30 minutes"")  # Longer watermark
+   ```
+
+3. **Late Data Recovery**:
+   ```python
+   def handle_late_data(stream_df, batch_id):
+       # Identify late arriving records
+       current_watermark = stream_df._jdf.getExecution().getWatermark()
+
+       late_records = stream_df.filter(
+           col(""event_time"") < current_watermark
+       )
+
+       if late_records.count() > 0:
+           # Store late records for batch processing
+           late_records.write\
+               .mode(""append"")\
+               .partitionBy(""date"")\
+               .save(""/late-data-store/"")
+
+           # Trigger recomputation job
+           trigger_batch_recomputation(late_records)
+
+   # Apply to streaming query
+   query = windowed_counts.writeStream\
+       .foreachBatch(handle_late_data)\
+       .outputMode(""update"")\
+       .start()
+   ```
+
+4. **Lambda Architecture Approach**:
+   ```python
+   # Speed layer (real-time with short watermark)
+   speed_layer = stream.withWatermark(""event_time"", ""5 minutes"")
+
+   # Batch layer (processes all data including late arrivals)
+   batch_layer = spark.read.format(""delta"")\
+       .option(""timestampAsOf"", ""2024-01-01T00:00:00"")\
+       .load(""/data-lake/events"")
+
+   # Serving layer (combines results)
+   final_result = speed_layer.union(
+       batch_layer.filter(col(""processed_flag"") == False)
+   )
+   ```",Expert,Streaming Scenarios
